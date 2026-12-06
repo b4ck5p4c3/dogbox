@@ -109,7 +109,7 @@
             border: 1px solid #666;
         }
 
-        button:hover {
+        button:hover, .upload-box:hover {
             background-color: #CCC;
         }
 
@@ -129,7 +129,7 @@
                 color: white;
             }
 
-            button:hover {
+            button:hover, .upload-box:hover {
                 background-color: #444;
             }
 
@@ -239,6 +239,13 @@
 
         let availableForDrop = true;
 
+        uploadBox.addEventListener("mouseenter", e => {
+            if (!availableForDrop) {
+                return;
+            }
+            uploadBoxText.innerText = "Click to upload files";
+            uploadBox.classList.add("upload-box-active");
+        });
         uploadBox.addEventListener("dragenter", e => {
             if (!availableForDrop) {
                 return;
@@ -322,7 +329,39 @@
                 data: await files[index].arrayBuffer()
             }));
         });
+
+        uploadBox.addEventListener("click", e => {
+            if (!availableForDrop) {
+                return;
+            }
+
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.multiple = true;
+
+            input.onchange = e => {
+                if (e.target.files.length === 0) {
+                    return;
+                }
+
+                const files = e.target.files;
+
+                uploadFiles(files.length, async (index) => ({
+                    name: files[index].name,
+                    data: await files[index].arrayBuffer()
+                }));
+            }
+
+            input.click();
+        });
         uploadBox.addEventListener("dragleave", e => {
+            if (!availableForDrop) {
+                return;
+            }
+            uploadBoxText.innerText = "Drag file here";
+            uploadBox.classList.remove("upload-box-active");
+        });
+        uploadBox.addEventListener("mouseleave", e => {
             if (!availableForDrop) {
                 return;
             }
